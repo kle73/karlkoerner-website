@@ -36,6 +36,7 @@ function hop(c) {
 
 function globe(canvas) {
   let spin = -62, tilt = 22, time = 0, drag = null;
+  let rate = SPIN_SPEED, dirty = false;  // rate: current turning speed, degrees per second
   const up = makeCopy(1, 8, 0, 8), down = makeCopy(-1, 3, 3, 8);
   const trail = [];
   const view = setup(canvas, draw);
@@ -54,7 +55,9 @@ function globe(canvas) {
   const inside = (p) => p[0] * p[0] + p[1] * p[1] < 1;
   const hidden = (p) => p[2] < 0 && inside(p);
   const onDisc = (p) => p[2] >= 0 && inside(p);
-  const R = () => view.w / 2 / 1.16;
+  // Leaves room for the orbits and for half a satellite.
+  const unit = () => Math.max(view.w / 620, 0.72);
+  const R = () => (view.w / 2 - 10 * unit()) / ALTITUDE;
   const px = (p) => [view.w / 2 + p[0] * R(), view.w / 2 - p[1] * R()];
 
   function line(points, color, width) {
@@ -160,7 +163,12 @@ function globe(canvas) {
   function draw(dt) {
     if (!view.w) return;
     time += dt;
-    if (!drag) spin += dt * SPIN_SPEED;
+    dirty = false;
+    if (!drag?.on) {
+      // After a swipe the globe coasts back to its own speed.
+      spin += dt * rate;
+      rate += (SPIN_SPEED - rate) * Math.min(1, dt * 2.5);
+    }
     cs = Math.cos(spin * RAD); ss = Math.sin(spin * RAD);
     ct = Math.cos(tilt * RAD); st = Math.sin(tilt * RAD);
     relocate(up, 360);
@@ -170,22 +178,22 @@ function globe(canvas) {
       while (copy.t >= 1) { copy.t -= 1; hop(copy); }
     }
 
-    const unit = Math.max(view.w / 620, 0.72);
+    const size = unit();
     ctx.clearRect(0, 0, view.w, view.h);
-    earth(unit);
+    earth(size);
 
     ORBITS.forEach((_, o) => {
-      line(Array.from({ length: 121 }, (_, i) => point(o, i * 3)), (p) => (onDisc(p) ? c.orbitFront : c.orbit), 1.1 * unit);
+      line(Array.from({ length: 121 }, (_, i) => point(o, i * 3)), (p) => (onDisc(p) ? c.orbitFront : c.orbit), 1.1 * size);
     });
     for (const [copy, color] of [[down, (p) => (onDisc(p) ? c.onEarth : c.ink)], [up, c.signal]]) {
       for (let o = 1; o < ORBITS.length; o++) {
-        line(between(point(o - 1, angle(o - 1, copy.row)), point(o, angle(o, copy.row))), color, 2.2 * unit);
+        line(between(point(o - 1, angle(o - 1, copy.row)), point(o, angle(o, copy.row))), color, 2.2 * size);
       }
     }
     ORBITS.forEach((_, o) => {
       for (let p = 0; p < SATS; p++) {
         const ring = p === up.row || p === down.row;
-        satellite(o, angle(o, p), p === up.row ? c.signal : null, (ring ? 1.6 : 1.3) * unit);
+        satellite(o, angle(o, p), p === up.row ? c.signal : null, (ring ? 1.6 : 1.3) * size);
       }
     });
 
@@ -194,25 +202,48 @@ function globe(canvas) {
     const tail = trail.map(turn);
     for (let i = 1; i < tail.length; i++) {
       ctx.globalAlpha = (i / tail.length) ** 1.5;
-      line([tail[i - 1], tail[i]], c.signal, (1 + 4 * i / tail.length) * unit);
+      line([tail[i - 1], tail[i]], c.signal, (1 + 4 * i / tail.length) * size);
     }
     ctx.globalAlpha = 1;
     const other = turn(place(down));
-    dot(other, 5.5 * unit, onDisc(other) ? c.earth : c.bg, onDisc(other) ? c.onEarth : c.ink);
-    dot(turn(here), 8 * unit, c.signal);
+    dot(other, 5.5 * size, onDisc(other) ? c.earth : c.bg, onDisc(other) ? c.onEarth : c.ink);
+    dot(turn(here), 8 * size, c.signal);
   }
 
+  // Dragging turns the globe. On touch screens a vertical swipe scrolls the
+  // page, so a drag only starts once the finger moves sideways.
   canvas.addEventListener('pointerdown', (e) => {
-    drag = [e.clientX, e.clientY, spin, tilt];
-    canvas.setPointerCapture(e.pointerId);
+    if (drag || !e.isPrimary || e.button) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp, on: e.pointerType !== 'touch' };
+    if (drag.on) { rate = 0; canvas.setPointerCapture(e.pointerId); }
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    spin = drag[2] + (e.clientX - drag[0]) * 0.3;
-    tilt = clamp(drag[3] + (e.clientY - drag[1]) * 0.3, -80, 80);
-    draw(0);
+    if (e.pointerId !== drag?.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on) {
+      if (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(dy)) return;
+      drag.on = true;
+      canvas.setPointerCapture(e.pointerId);
+    } else {
+      const degrees = 1 / RAD / R();  // the surface follows the finger
+      const seconds = Math.max(e.timeStamp - drag.at, 1) / 1000;
+      spin += dx * degrees;
+      tilt = clamp(tilt + dy * degrees, -80, 80);
+      rate += (clamp(dx * degrees / seconds, -200, 200) - rate) * 0.4;
+      dirty = true;
+      requestAnimationFrame(() => { if (dirty) draw(0); });
+    }
+    Object.assign(drag, { x: e.clientX, y: e.clientY, at: e.timeStamp });
   });
-  for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, () => { drag = null; });
+  // Keeps the page still while the globe is being turned.
+  canvas.addEventListener('touchmove', (e) => { if (drag?.on && e.cancelable) e.preventDefault(); }, { passive: false });
+  for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    canvas.addEventListener(end, (e) => {
+      if (e.pointerId !== drag?.id) return;
+      if (e.timeStamp - drag.at > 80) rate = 0;
+      drag = null;
+    });
+  }
   loop(canvas, draw);
 }
 
