@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Event-driven wireless sensor network, Karl Körner</title>
+  <meta name="description" content="Bachelor thesis: a LoRa protocol for event-driven sensor nodes, with Zephyr firmware, large-scale simulations and a live map.">
+  <link rel="canonical" href="https://karlkoerner.com/work/sensor-network.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Event-driven wireless sensor network, Karl Körner">
+  <meta property="og:description" content="Bachelor thesis: a LoRa protocol for event-driven sensor nodes, with Zephyr firmware, large-scale simulations and a live map.">
+  <meta property="og:url" content="https://karlkoerner.com/work/sensor-network.html">
+  <meta property="og:image" content="https://karlkoerner.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121314" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <script type="module" src="../js/sensors.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top wrap">
+    <a class="brand" href="../index.html">Karl Körner</a>
+    <nav aria-label="Main">
+      <a href="../index.html#work">Work</a>
+      <a href="../about.html">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <article>
+      <header class="wrap page-head">
+        <h1>Event-driven wireless sensor network</h1>
+        <div class="intro">
+          <p class="lede">Sensor nodes that stay quiet until something happens, and then all want to talk at once. My bachelor thesis covers the whole path, from the node in the field to the map on a screen.</p>
+        </div>
+        <dl class="facts">
+          <div><dt>Role</dt><dd>Bachelor thesis</dd></div>
+          <div><dt>Where</dt><dd>Center for Project-Based Learning, ETH Zürich</dd></div>
+          <div><dt>With</dt><dd>Prof. Luca Benini</dd></div>
+          <div><dt>When</dt><dd>Feb – Jun 2025</dd></div>
+          <div><dt>Built with</dt><dd>C, Zephyr RTOS, LoRa, OMNeT++ with FLoRa, Python, Vue.js</dd></div>
+        </dl>
+      </header>
+
+      <figure class="wrap stage">
+        <div class="plate">
+          <canvas class="scene" data-sensors role="img" aria-label="Map with fourteen sensor nodes around a cluster head. Nodes listen to the radio channel, send messages and receive acknowledgements. A strip below shows how the channel is used over time."></canvas>
+        </div>
+        <div class="panel">
+          <div class="switch" role="group" aria-label="Protocol">
+            <button type="button" data-mode="careful" aria-pressed="true">Listen and confirm</button>
+            <button type="button" data-mode="plain" aria-pressed="false">Just send</button>
+          </div>
+          <div class="triggers">
+            <button type="button" data-burst>All nodes at once</button>
+            <button type="button" data-alarm>Raise an alarm</button>
+            <button type="button" data-pause hidden>Pause</button>
+          </div>
+          <dl class="counts">
+            <div><dt>Received</dt><dd data-got>0</dd></div>
+            <div><dt>Lost</dt><dd data-lost>0</dd></div>
+            <div><dt>Alarms lost</dt><dd data-alarms-lost>0</dd></div>
+          </dl>
+        </div>
+        <figcaption>Tap a node to make it raise an alarm. Orange messages are alarms, all others are routine reports. The strip shows the radio channel over time: hatched blocks collided, outlined ones are acknowledgements. A simplified model in slow motion, not the simulation from the thesis.</figcaption>
+      </figure>
+
+      <div class="wrap story">
+      <section>
+        <h2>The problem</h2>
+        <div>
+          <p>Cameras, microphones and motion sensors can detect events on their own, but someone has to put their reports together. All nodes send to one receiver, the cluster head, and share a single radio channel. If two of them send at the same time, both messages can be lost. The most interesting moments are also the busiest ones.</p>
+        </div>
+      </section>
+      <section>
+        <h2>The protocol</h2>
+        <div>
+          <p>I built it directly on top of LoRa, without LoRaWAN. Before a node sends, it listens. If the channel is busy, it waits for a random time, and the average wait doubles with every failed attempt.</p>
+          <p>Only alarms are acknowledged. If no acknowledgement comes back, the node sends the alarm again. Routine reports are not worth that extra energy. Every message starts with the same small header, so new message types are easy to add. The existing ones range from a simple motion trigger to images sent in fragments.</p>
+        </div>
+      </section>
+      <section>
+        <h2>The firmware</h2>
+        <div>
+          <p>Nodes and cluster head run C on Zephyr RTOS, on a small module with a LoRa radio and an nRF52 microcontroller. The module has 64 kB of RAM. By handing image data over as pointers instead of copying it between tasks, I raised the largest image the cluster head can assemble from 4 to 25 kB.</p>
+        </div>
+      </section>
+      <section>
+        <h2>The results</h2>
+        <div>
+          <p>I simulated the protocol in OMNeT++ with FLoRa. With simple sending, the share of lost messages grew steadily with the size of the network, to about 10 % at 1000 nodes. With my protocol it stayed below 1 %, and no alarm was lost at any size. The price is energy: each message costs about two and a half times as much.</p>
+        </div>
+      </section>
+      <section>
+        <h2>The map</h2>
+        <div>
+          <p>The cluster head passes everything on to a Python backend, which stores the messages and groups bursts. A web app shows the nodes live on a map of Switzerland and highlights alarms. It also shows the aircraft that are currently in the air, so that a sensor that hears a plane can be checked against real traffic.</p>
+        </div>
+      </section>
+      </div>
+    </article>
+
+    <nav class="wrap next" aria-label="Next project">
+      <a href="leo-storage.html"><span>Next project</span> Distributed storage in LEO satellite networks</a>
+    </nav>
+  </main>
+
+  <footer class="contact" id="contact">
+    <div class="wrap reach">
+      <div>
+        <h2>Get in touch</h2>
+        <p class="pitch">I am open to internships, research collaborations and thesis projects in embedded systems and networking.</p>
+      </div>
+      <div>
+        <p class="mail"><a href="mailto:karl.koerner.o@gmail.com">karl.koerner.o@gmail.com</a></p>
+        <ul class="links">
+          <li><a href="https://github.com/kle73" rel="noopener noreferrer">GitHub</a></li>
+          <li><a href="../karl-koerner-cv.pdf">CV (PDF)</a></li>
+          <li>Zurich, Switzerland</li>
+        </ul>
+      </div>
+    </div>
+    <figure>
+      <svg class="sign" viewBox="0 0 960 52" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Two UART frames, each carrying the letter K"><path d="M0 6 H60 V46 H100 V6 H180 V46 H220 V6 H260 V46 H340 V6 H380 V46 H420 V6 H540 V46 H580 V6 H660 V46 H700 V6 H740 V46 H820 V6 H860 V46 H900 V6 H4000"/></svg>
+      <figcaption class="wrap">My initials as two UART frames: K and K, 0x4B 0x4B, least significant bit first.</figcaption>
+    </figure>
+    <div class="wrap legal">
+      <p>© 2026 Karl Körner. All rights reserved.</p>
+      <p>No cookies, no tracking, no third-party requests.</p>
+    </div>
+  </footer>
+</body>
+</html>

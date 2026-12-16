@@ -3,199 +3,143 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Karl Körner, embedded systems and networks</title>
-  <meta name="description" content="Karl Körner, computer science student at ETH Zurich working on embedded systems and computer networks.">
+  <meta name="description" content="Karl Körner, master’s student at ETH Zürich, interested in embedded systems and computer networks.">
+  <link rel="canonical" href="https://karlkoerner.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Karl Körner, embedded systems and networks">
+  <meta property="og:description" content="Karl Körner, master’s student at ETH Zürich, interested in embedded systems and computer networks.">
+  <meta property="og:url" content="https://karlkoerner.com/">
+  <meta property="og:image" content="https://karlkoerner.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121314" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/globe.js"></script>
+  <script type="module" src="js/links.js"></script>
+  <script type="module" src="js/sensors.js"></script>
 </head>
-<body>
+<body class="home">
   <a class="skip" href="#main">Skip to content</a>
 
-  <div class="page">
-    <header class="intro">
-      <div class="id">
-        <h1 class="name">Karl Körner</h1>
-        <p class="role">Embedded systems and computer networks<br>M.Sc. student at ETH Zurich</p>
+  <header class="top wrap">
+    <a class="brand" href="index.html" aria-current="page">Karl Körner</a>
+    <nav aria-label="Main">
+      <a href="index.html#work">Work</a>
+      <a href="about.html">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-text">
+          <h1>Karl Körner</h1>
+          <p class="now">MSc Computer Science student at ETH Zürich</p>
+          <p class="lede">I’m interested in computer networks and embedded systems: the protocols, the firmware that runs them, and the simulations that show whether they hold up.</p>
+          <p class="actions"><a class="button" href="#work">See my work</a> <a href="karl-koerner-cv.pdf">Read my CV</a></p>
+        </div>
+      </div>
+      <figure class="globe">
+        <canvas data-globe role="img" aria-label="Turning globe with the 66 Iridium satellites in six orbits. A stored object travels from satellite to satellite."></canvas>
+        <figcaption>
+          <span>Iridium’s 66 satellites. The orange dot is a stored object that stays in orbit by never standing still. <a href="work/leo-storage.html">How it works</a></span>
+          <button type="button" data-pause hidden>Pause</button>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap work" id="work" aria-labelledby="work-title">
+      <h2 id="work-title">Work and projects</h2>
+
+      <article class="feature">
+        <div class="plate">
+          <canvas class="scene" data-links role="img" aria-label="Six satellite orbits that meet towards the pole. The links between them get shorter while the satellites fly north, and queues of packets build up at the receiving satellites. Then the crossing moves to longer links further back, and gaps in the stream remove the queues."></canvas>
+        </div>
+        <div class="text">
+          <h3><a href="work/leo-storage.html">Distributed storage in LEO satellite networks</a></h3>
+          <p class="where">Guided research, Chair of Connected Mobility, TU Munich<br>Dec 2025 – present</p>
+          <p>Data that is stored by never letting it stop: it circulates through the laser links between satellites. But the satellites move, the links shrink, and the packets that no longer fit pile up. I work on keeping this loop free of loss.</p>
+          <p class="more" aria-hidden="true">See how it works</p>
+        </div>
+      </article>
+
+      <article class="feature">
+        <div class="plate">
+          <canvas class="scene" data-sensors role="img" aria-label="Map with fourteen sensor nodes around a cluster head. Nodes listen to the radio channel, send messages and receive acknowledgements. A strip below shows how the channel is used over time."></canvas>
+        </div>
+        <div class="text">
+          <h3><a href="work/sensor-network.html">Event-driven wireless sensor network</a></h3>
+          <p class="where">Bachelor thesis, Center for Project-Based Learning, ETH Zürich<br>Feb – Jun 2025</p>
+          <p>Many sensor nodes, one radio channel, and alarms that must not get lost. I designed the LoRa protocol, wrote the firmware, simulated networks of up to 1000 nodes and built the live map that shows what they report.</p>
+          <p class="more" aria-hidden="true">Try the protocol</p>
+        </div>
+      </article>
+
+      <div class="pair">
+        <article>
+          <div class="plate">
+            <svg class="fig bytes" viewBox="0 0 640 224" role="img" aria-label="A 112 byte Ethernet frame drawn byte by byte, 16 per row: preamble, Ethernet header, IPv4 header, TCP header, payload and checksum.">
+              <rect class="pre" x="4" y="16" width="24" height="24"/><rect class="pre" x="32" y="16" width="24" height="24"/><rect class="pre" x="60" y="16" width="24" height="24"/><rect class="pre" x="88" y="16" width="24" height="24"/><rect class="pre" x="116" y="16" width="24" height="24"/><rect class="pre" x="144" y="16" width="24" height="24"/><rect class="pre" x="172" y="16" width="24" height="24"/><rect class="pre" x="200" y="16" width="24" height="24"/><rect class="eth" x="228" y="16" width="24" height="24"/><rect class="eth" x="256" y="16" width="24" height="24"/><rect class="eth" x="284" y="16" width="24" height="24"/><rect class="eth" x="312" y="16" width="24" height="24"/><rect class="eth" x="340" y="16" width="24" height="24"/><rect class="eth" x="368" y="16" width="24" height="24"/><rect class="eth" x="396" y="16" width="24" height="24"/><rect class="eth" x="424" y="16" width="24" height="24"/><rect class="eth" x="4" y="44" width="24" height="24"/><rect class="eth" x="32" y="44" width="24" height="24"/><rect class="eth" x="60" y="44" width="24" height="24"/><rect class="eth" x="88" y="44" width="24" height="24"/><rect class="eth" x="116" y="44" width="24" height="24"/><rect class="eth" x="144" y="44" width="24" height="24"/><rect class="ip" x="172" y="44" width="24" height="24"/><rect class="ip" x="200" y="44" width="24" height="24"/><rect class="ip" x="228" y="44" width="24" height="24"/><rect class="ip" x="256" y="44" width="24" height="24"/><rect class="ip" x="284" y="44" width="24" height="24"/><rect class="ip" x="312" y="44" width="24" height="24"/><rect class="ip" x="340" y="44" width="24" height="24"/><rect class="ip" x="368" y="44" width="24" height="24"/><rect class="ip" x="396" y="44" width="24" height="24"/><rect class="ip" x="424" y="44" width="24" height="24"/><rect class="ip" x="4" y="72" width="24" height="24"/><rect class="ip" x="32" y="72" width="24" height="24"/><rect class="ip" x="60" y="72" width="24" height="24"/><rect class="ip" x="88" y="72" width="24" height="24"/><rect class="ip" x="116" y="72" width="24" height="24"/><rect class="ip" x="144" y="72" width="24" height="24"/><rect class="ip" x="172" y="72" width="24" height="24"/><rect class="ip" x="200" y="72" width="24" height="24"/><rect class="ip" x="228" y="72" width="24" height="24"/><rect class="ip" x="256" y="72" width="24" height="24"/><rect class="tcp" x="284" y="72" width="24" height="24"/><rect class="tcp" x="312" y="72" width="24" height="24"/><rect class="tcp" x="340" y="72" width="24" height="24"/><rect class="tcp" x="368" y="72" width="24" height="24"/><rect class="tcp" x="396" y="72" width="24" height="24"/><rect class="tcp" x="424" y="72" width="24" height="24"/><rect class="tcp" x="4" y="100" width="24" height="24"/><rect class="tcp" x="32" y="100" width="24" height="24"/><rect class="tcp" x="60" y="100" width="24" height="24"/><rect class="tcp" x="88" y="100" width="24" height="24"/><rect class="tcp" x="116" y="100" width="24" height="24"/><rect class="tcp" x="144" y="100" width="24" height="24"/><rect class="tcp" x="172" y="100" width="24" height="24"/><rect class="tcp" x="200" y="100" width="24" height="24"/><rect class="tcp" x="228" y="100" width="24" height="24"/><rect class="tcp" x="256" y="100" width="24" height="24"/><rect class="tcp" x="284" y="100" width="24" height="24"/><rect class="tcp" x="312" y="100" width="24" height="24"/><rect class="tcp" x="340" y="100" width="24" height="24"/><rect class="tcp" x="368" y="100" width="24" height="24"/><rect class="pay" x="396" y="100" width="24" height="24"/><rect class="pay" x="424" y="100" width="24" height="24"/><rect class="pay" x="4" y="128" width="24" height="24"/><rect class="pay" x="32" y="128" width="24" height="24"/><rect class="pay" x="60" y="128" width="24" height="24"/><rect class="pay" x="88" y="128" width="24" height="24"/><rect class="pay" x="116" y="128" width="24" height="24"/><rect class="pay" x="144" y="128" width="24" height="24"/><rect class="pay" x="172" y="128" width="24" height="24"/><rect class="pay" x="200" y="128" width="24" height="24"/><rect class="pay" x="228" y="128" width="24" height="24"/><rect class="pay" x="256" y="128" width="24" height="24"/><rect class="pay" x="284" y="128" width="24" height="24"/><rect class="pay" x="312" y="128" width="24" height="24"/><rect class="pay" x="340" y="128" width="24" height="24"/><rect class="pay" x="368" y="128" width="24" height="24"/><rect class="pay" x="396" y="128" width="24" height="24"/><rect class="pay" x="424" y="128" width="24" height="24"/><rect class="pay" x="4" y="156" width="24" height="24"/><rect class="pay" x="32" y="156" width="24" height="24"/><rect class="pay" x="60" y="156" width="24" height="24"/><rect class="pay" x="88" y="156" width="24" height="24"/><rect class="pay" x="116" y="156" width="24" height="24"/><rect class="pay" x="144" y="156" width="24" height="24"/><rect class="pay" x="172" y="156" width="24" height="24"/><rect class="pay" x="200" y="156" width="24" height="24"/><rect class="pay" x="228" y="156" width="24" height="24"/><rect class="pay" x="256" y="156" width="24" height="24"/><rect class="pay" x="284" y="156" width="24" height="24"/><rect class="pay" x="312" y="156" width="24" height="24"/><rect class="pay" x="340" y="156" width="24" height="24"/><rect class="pay" x="368" y="156" width="24" height="24"/><rect class="pay" x="396" y="156" width="24" height="24"/><rect class="pay" x="424" y="156" width="24" height="24"/><rect class="pay" x="4" y="184" width="24" height="24"/><rect class="pay" x="32" y="184" width="24" height="24"/><rect class="pay" x="60" y="184" width="24" height="24"/><rect class="pay" x="88" y="184" width="24" height="24"/><rect class="pay" x="116" y="184" width="24" height="24"/><rect class="pay" x="144" y="184" width="24" height="24"/><rect class="pay" x="172" y="184" width="24" height="24"/><rect class="pay" x="200" y="184" width="24" height="24"/><rect class="pay" x="228" y="184" width="24" height="24"/><rect class="pay" x="256" y="184" width="24" height="24"/><rect class="pay" x="284" y="184" width="24" height="24"/><rect class="pay" x="312" y="184" width="24" height="24"/><rect class="fcs" x="340" y="184" width="24" height="24"/><rect class="fcs" x="368" y="184" width="24" height="24"/><rect class="fcs" x="396" y="184" width="24" height="24"/><rect class="fcs" x="424" y="184" width="24" height="24"/>
+              <text x="472" y="34">Preamble</text><text x="472" y="62">Ethernet</text><text x="472" y="90">IPv4</text><text x="472" y="118">TCP</text><text x="472" y="174">Payload</text><text x="472" y="202">Checksum</text>
+            </svg>
+          </div>
+          <h3>Ethernet and TCP/IP on bare metal</h3>
+          <p class="where">Working student, Infineon Technologies, Munich<br>Dec 2025 – Jun 2026</p>
+          <p>Developed and debugged bare-metal Ethernet and TCP/IP communication software for networked, microcontroller-based control units.</p>
+        </article>
+        <article>
+          <div class="plate">
+            <svg class="fig" viewBox="0 0 640 224" role="img" aria-label="The letter N, hexadecimal 4E, as a UART frame.">
+              <path class="thin" d="M92 62V190"/><path class="thin" d="M138 62V190"/><path class="thin" d="M184 62V190"/><path class="thin" d="M230 62V190"/><path class="thin" d="M276 62V190"/><path class="thin" d="M322 62V190"/><path class="thin" d="M368 62V190"/><path class="thin" d="M414 62V190"/><path class="thin" d="M460 62V190"/><path class="thin" d="M506 62V190"/><path class="thin" d="M552 62V190"/>
+              <path class="line hot" d="M0 86 H92 V166 H184 V86 H322 V166 H414 V86 H460 V166 H506 V86 H640"/>
+              <text x="92" y="40">Start</text><text x="322" y="40" text-anchor="middle">N, 0x4E</text><text x="552" y="40" text-anchor="end">Stop</text>
+            </svg>
+          </div>
+          <h3>Software for an underwater vehicle</h3>
+          <p class="where">Project Nautilus, ARIS, Academic Space Initiative Switzerland<br>Sep 2023 – Mar 2024</p>
+          <p>Implemented UART-based communication protocols on STM32 for the vehicle’s internal data exchange.</p>
+        </article>
       </div>
 
-      <div class="intro-text">
-        <p class="lede">Hello there. I write software close to the hardware and the network: firmware for microcontrollers, MAC and routing protocols, and the simulations and testbeds that show whether they hold up.</p>
-        <p class="lede">I also like airplanes. And in case you ever wondered what my initials look like as two UART frames: see below.</p>
-        <ul class="actions">
-          <li><a class="button" href="karl-koerner-cv.pdf" download>Download CV <small>PDF, 1 page</small></a></li>
+      <article class="plain">
+        <h3>Contention detection on the Internet</h3>
+        <div>
+          <p class="where">Networked Systems Group, ETH Zürich<br>Since Oct 2026, just started</p>
+          <p>A measurement study on whether Internet flows actually compete for bandwidth. The plan is a congestion control algorithm that detects contention on its path, together with extensions of existing active measurement techniques.</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="contact" id="contact">
+    <div class="wrap reach">
+      <div>
+        <h2>Get in touch</h2>
+        <p class="pitch">I am open to internships, research collaborations and thesis projects in embedded systems and networking.</p>
+      </div>
+      <div>
+        <p class="mail"><a href="mailto:karl.koerner.o@gmail.com">karl.koerner.o@gmail.com</a></p>
+        <ul class="links">
           <li><a href="https://github.com/kle73" rel="noopener noreferrer">GitHub</a></li>
-          <li><a href="mailto:karl.koerner.o@gmail.com">Email</a></li>
+          <li><a href="karl-koerner-cv.pdf">CV (PDF)</a></li>
+          <li>Zurich, Switzerland</li>
         </ul>
       </div>
-
-      <figure class="signal">
-        <svg viewBox="0 -30 640 70" preserveAspectRatio="xMinYMid meet" role="img" aria-labelledby="signal-caption">
-          <g class="decode" aria-hidden="true">
-            <g class="frame f1"><rect x="42" y="-27" width="140" height="17"/><text x="112" y="-15">K, 0x4B</text></g>
-            <g class="frame f2"><rect x="210" y="-27" width="140" height="17"/><text x="280" y="-15">K, 0x4B</text></g>
-          </g>
-          <g class="grid">
-            <line x1="42" y1="0" x2="42" y2="40"/><line x1="56" y1="0" x2="56" y2="40"/><line x1="70" y1="0" x2="70" y2="40"/><line x1="84" y1="0" x2="84" y2="40"/><line x1="98" y1="0" x2="98" y2="40"/><line x1="112" y1="0" x2="112" y2="40"/><line x1="126" y1="0" x2="126" y2="40"/><line x1="140" y1="0" x2="140" y2="40"/><line x1="154" y1="0" x2="154" y2="40"/><line x1="168" y1="0" x2="168" y2="40"/><line x1="182" y1="0" x2="182" y2="40"/>
-            <line x1="210" y1="0" x2="210" y2="40"/><line x1="224" y1="0" x2="224" y2="40"/><line x1="238" y1="0" x2="238" y2="40"/><line x1="252" y1="0" x2="252" y2="40"/><line x1="266" y1="0" x2="266" y2="40"/><line x1="280" y1="0" x2="280" y2="40"/><line x1="294" y1="0" x2="294" y2="40"/><line x1="308" y1="0" x2="308" y2="40"/><line x1="322" y1="0" x2="322" y2="40"/><line x1="336" y1="0" x2="336" y2="40"/><line x1="350" y1="0" x2="350" y2="40"/>
-          </g>
-          <line class="cursor" x1="0" y1="-30" x2="0" y2="40"/>
-          <path class="wave" pathLength="1" d="M0 6 L42 6 L42 34 L56 34 L56 6 L84 6 L84 34 L98 34 L98 6 L112 6 L112 34 L140 34 L140 6 L154 6 L154 34 L168 34 L168 6 L210 6 L210 34 L224 34 L224 6 L252 6 L252 34 L266 34 L266 6 L280 6 L280 34 L308 34 L308 6 L322 6 L322 34 L336 34 L336 6 L640 6"/>
-        </svg>
-        <figcaption id="signal-caption">K and K, sent as 0x4B 0x4B in 8N1 with the least significant bit first.</figcaption>
-      </figure>
-    </header>
-
-    <main id="main">
-
-      <!-- Work and projects -->
-      <section class="block" aria-labelledby="work">
-        <div class="block-head">
-          <h2 id="work">Work and projects</h2>
-        </div>
-
-        <div class="cells cells-work">
-          <article class="cell">
-            <div class="cell-top">
-              <p class="when">Oct 2026 – present</p>
-            </div>
-            <h3>Contention detection on the Internet</h3>
-            <p class="where">Networked Systems Group, ETH Zurich</p>
-            <p>A measurement study on whether Internet flows actually compete for bandwidth. I am developing a congestion control algorithm that detects path contention and extending existing active measurement techniques.</p>
-            <p class="tags">Congestion control, active measurement</p>
-          </article>
-
-          <article class="cell cell-wide">
-            <div class="cell-top">
-              <p class="when">Dec 2025 – present</p>
-            </div>
-            <h3>Distributed storage in LEO satellite networks</h3>
-            <p class="where">Guided research project, Chair of Connected Mobility, TU Munich</p>
-            <div class="split">
-              <p>Taking a published in-orbit distributed storage system (LEO-NET ’25) from an idealized simulator to packet-level ns-3 simulations with realistic orbital dynamics.</p>
-              <p>I identified the constraints that break the original design and developed a ring-based routing algorithm, with a conflict-free protocol for relocating the routing structure as satellites move.</p>
-            </div>
-            <p class="tags">ns-3, C++, routing, orbital dynamics</p>
-            <p class="cell-link"><a href="https://github.com/kle73/storage_in_space" rel="noopener noreferrer">Source code on GitHub</a></p>
-          </article>
-
-          <article class="cell">
-            <div class="cell-top">
-              <p class="when">Dec 2025 – Jun 2026</p>
-            </div>
-            <h3>Low-level embedded software</h3>
-            <p class="where">Working student, Infineon Technologies, Munich</p>
-            <p>Developed and debugged bare-metal Ethernet and TCP/IP communication software for networked, microcontroller-based control units.</p>
-            <p class="tags">Bare-metal C, Ethernet, TCP/IP</p>
-          </article>
-
-          <article class="cell">
-            <div class="cell-top">
-              <p class="when">Feb 2025 – Jun 2025</p>
-            </div>
-            <h3>Event-driven wireless sensor network</h3>
-            <p class="where">Bachelor thesis with Prof. Luca Benini, Center for Project-Based Learning, ETH Zurich</p>
-            <p>Zephyr firmware for nRF sensor nodes with GNSS-based real-time event detection, and a hybrid MAC protocol with listen-before-talk, exponential backoff and selective acknowledgements, validated in OMNeT++ with FLoRa and on real hardware.</p>
-            <p class="tags">Zephyr RTOS, nRF, GNSS, MAC design</p>
-          </article>
-
-          <article class="cell">
-            <div class="cell-top">
-              <p class="when">Sep 2023 – Mar 2024</p>
-            </div>
-            <h3>Embedded software for an underwater vehicle</h3>
-            <p class="where">Project Nautilus, ARIS Academic Space Initiative Switzerland</p>
-            <p>Implemented UART-based communication protocols for internal data exchange on STM32.</p>
-            <p class="tags">STM32, UART</p>
-          </article>
-        </div>
-      </section>
-
-      <!-- Skills -->
-      <section class="block" aria-labelledby="skills">
-        <div class="block-head">
-          <h2 id="skills">Skills</h2>
-        </div>
-
-        <div class="cells cells-skills">
-          <div class="cell skill">
-            <h3>Embedded systems</h3>
-            <p>Bare-metal C and Zephyr RTOS on STM32 and nRF, UART, SPI, I²C, GNSS</p>
-          </div>
-          <div class="cell skill">
-            <h3>Networking</h3>
-            <p>MAC and routing protocol design, Ethernet, TCP/IP, LoRa, congestion control</p>
-          </div>
-          <div class="cell skill">
-            <h3>Simulation and measurement</h3>
-            <p>ns-3, OMNeT++ with FLoRa, active Internet measurement, tests on real devices</p>
-          </div>
-          <div class="cell skill-minor wide">
-            <h3>Programming and tools</h3>
-            <p>C, C++, Python, Java, OCaml, Linux, Git, SQL</p>
-          </div>
-          <div class="cell skill-minor">
-            <h3>Languages</h3>
-            <p>German, native. English, fluent.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Education -->
-      <section class="block" aria-labelledby="education">
-        <div class="block-head">
-          <h2 id="education">Education</h2>
-        </div>
-
-        <div class="cells cells-edu">
-          <article class="cell">
-            <p class="when">Sep 2026 – expected 2028</p>
-            <h3>M.Sc. Computer Science</h3>
-            <p class="where">ETH Zurich</p>
-            <p>Current courses: Advanced Topics in Communication Networks, Network Security, Security of Wireless Networks.</p>
-          </article>
-
-          <article class="cell">
-            <p class="when">Sep 2022 – Sep 2025</p>
-            <h3>B.Sc. Computer Science</h3>
-            <p class="where">ETH Zurich</p>
-            <p class="figure"><span class="figure-value">5.04</span> grade average on the Swiss scale, where 6.0 is the best grade</p>
-          </article>
-
-          <article class="cell">
-            <p class="when">2015 – 2021</p>
-            <h3>Abitur</h3>
-            <p class="where">Gerhart-Hauptmann-Gymnasium, Berlin</p>
-            <p class="figure"><span class="figure-value">1.0</span> final grade, the best possible, and the physics award of the German Physical Society (DPG)</p>
-          </article>
-        </div>
-      </section>
-
-      <!-- Contact -->
-      <section class="block contact" aria-labelledby="contact">
-        <div class="cells cells-contact">
-          <div class="cell">
-            <h2 id="contact">Contact</h2>
-            <p>I am open to internships, research collaborations and thesis projects in embedded systems and networking.</p>
-          </div>
-          <div class="cell contact-main">
-            <p class="contact-mail"><a href="mailto:karl.koerner.o@gmail.com">karl.koerner.o@gmail.com</a></p>
-            <ul class="contact-list">
-              <li><a href="https://github.com/kle73" rel="noopener noreferrer">github.com/kle73</a></li>
-              <li><a href="karl-koerner-cv.pdf" download>CV as PDF</a></li>
-              <li>Zurich, Switzerland</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer>
+    </div>
+    <figure>
+      <svg class="sign" viewBox="0 0 960 52" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Two UART frames, each carrying the letter K"><path d="M0 6 H60 V46 H100 V6 H180 V46 H220 V6 H260 V46 H340 V6 H380 V46 H420 V6 H540 V46 H580 V6 H660 V46 H700 V6 H740 V46 H820 V6 H860 V46 H900 V6 H4000"/></svg>
+      <figcaption class="wrap">My initials as two UART frames: K and K, 0x4B 0x4B, least significant bit first.</figcaption>
+    </figure>
+    <div class="wrap legal">
       <p>© 2026 Karl Körner. All rights reserved.</p>
       <p>No cookies, no tracking, no third-party requests.</p>
-    </footer>
-  </div>
+    </div>
+  </footer>
 </body>
 </html>

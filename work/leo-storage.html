@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Distributed storage in LEO satellite networks, Karl Körner</title>
+  <meta name="description" content="Storing data in the laser links between low Earth orbit satellites: what goes wrong when links shrink, and how to keep the loop free of loss.">
+  <link rel="canonical" href="https://karlkoerner.com/work/leo-storage.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Distributed storage in LEO satellite networks, Karl Körner">
+  <meta property="og:description" content="Storing data in the laser links between low Earth orbit satellites: what goes wrong when links shrink, and how to keep the loop free of loss.">
+  <meta property="og:url" content="https://karlkoerner.com/work/leo-storage.html">
+  <meta property="og:image" content="https://karlkoerner.com/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121314" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <script type="module" src="../js/links.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top wrap">
+    <a class="brand" href="../index.html">Karl Körner</a>
+    <nav aria-label="Main">
+      <a href="../index.html#work">Work</a>
+      <a href="../about.html">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <article>
+      <header class="wrap page-head">
+        <h1>Distributed storage in LEO satellite networks</h1>
+        <div class="intro">
+          <p class="lede">A laser link between two satellites is thousands of kilometres long, so a lot of data is in flight at any moment. Keep it circulating, and the network itself becomes a memory. The catch is that the network moves.</p>
+        </div>
+        <dl class="facts">
+          <div><dt>Role</dt><dd>Guided research project</dd></div>
+          <div><dt>Where</dt><dd>Chair of Connected Mobility, TU Munich</dd></div>
+          <div><dt>When</dt><dd>Dec 2025 – present</dd></div>
+          <div><dt>Built with</dt><dd>C++, <span class="nb">ns-3</span>, MPI, SGP4 orbits</dd></div>
+          <div><dt>Code</dt><dd><a href="https://github.com/kle73/data_circulation" rel="noopener noreferrer">data_circulation on GitHub</a></dd></div>
+        </dl>
+      </header>
+
+      <figure class="wrap stage">
+        <div class="plate">
+          <canvas class="scene" data-links role="img" aria-label="Six satellite orbits that meet towards the pole. The links between them get shorter while the satellites fly north, and queues of packets build up at the receiving satellites. Then the crossing moves to longer links further back, and gaps in the stream remove the queues."></canvas>
+        </div>
+        <input class="scrub" type="range" min="0" max="999" value="20" data-scrub aria-label="Position in the cycle">
+        <ol class="steps">
+          <li data-step><button type="button">Links shrink</button><p>The satellites fly towards the pole, where their orbits meet. A shorter link holds fewer packets, so the rest piles up in the queue behind it.</p></li>
+          <li data-step><button type="button">The crossing moves</button><p>One position further back, the links are longer. The satellites there take over, one after the other from right to left.</p></li>
+          <li data-step><button type="button">Gaps clear the queues</button><p>The longer links open gaps in the stream. The gaps travel along with the data, and each one that reaches a queue makes it shorter.</p></li>
+        </ol>
+        <figcaption>Link lengths are computed from the Iridium orbits. One block in a queue stands for about 1,000 packets at 80 Gbit/s; the packets on the links are drawn far fewer and slower than they are. One cycle takes about nine minutes in orbit. <button type="button" data-pause hidden>Pause</button></figcaption>
+      </figure>
+
+      <div class="wrap story">
+      <section>
+        <h2>A loop without slack</h2>
+        <div>
+          <p>The idea comes from a published system (LEO-NET ’25): objects travel from satellite to satellite, plane by plane, and come back to where they started. Nobody has to request them. A satellite that needs an object waits until it passes by.</p>
+          <p>That system was analysed on a grid that does not move. I rebuilt it as a packet-level simulation in <span class="nb">ns-3</span> with real orbits. Two properties make it fragile there. The loop always runs at its full rate, so no satellite can send faster to catch up. And it has no exit: every packet that arrives has to be passed on, or it is lost.</p>
+        </div>
+      </section>
+      <section>
+        <h2>When links shrink</h2>
+        <div>
+          <p>Neighbouring orbits are far apart at the equator and meet near the poles. As two satellites fly north, the link between them gets hundreds of kilometres shorter. Packets then arrive faster than they were sent, like a sound that rises in pitch as its source comes closer.</p>
+          <p>In an ordinary network such a queue would drain at the next quiet moment. Here there is none. The backlog stays until something makes room for it.</p>
+        </div>
+      </section>
+      <section>
+        <h2>Moving the crossing</h2>
+        <div>
+          <p>In each orbit, one satellite passes data on to the next orbit. Together, these satellites form a ring, which drifts towards the pole with them. So it regularly has to step back by one position while the loop keeps running at full rate.</p>
+          <p>No controller coordinates this. Every satellite knows the orbits and can compute when the links further back are long enough. The packets carry a counter that tells each satellite when its role changes.</p>
+        </div>
+      </section>
+      <section>
+        <h2>Gaps that travel</h2>
+        <div>
+          <p>Longer links hold more packets, so moving the ring opens gaps in the stream. This is the part I like most: a gap is not tied to the place where it appears. It travels with the data until it meets a queue that holds too much, and there the two cancel out.</p>
+          <p>It means that a single link may get shorter during a move, as long as the ring as a whole does not.</p>
+        </div>
+      </section>
+      </div>
+    </article>
+
+    <nav class="wrap next" aria-label="Next project">
+      <a href="sensor-network.html"><span>Next project</span> Event-driven wireless sensor network</a>
+    </nav>
+  </main>
+
+  <footer class="contact" id="contact">
+    <div class="wrap reach">
+      <div>
+        <h2>Get in touch</h2>
+        <p class="pitch">I am open to internships, research collaborations and thesis projects in embedded systems and networking.</p>
+      </div>
+      <div>
+        <p class="mail"><a href="mailto:karl.koerner.o@gmail.com">karl.koerner.o@gmail.com</a></p>
+        <ul class="links">
+          <li><a href="https://github.com/kle73" rel="noopener noreferrer">GitHub</a></li>
+          <li><a href="../karl-koerner-cv.pdf">CV (PDF)</a></li>
+          <li>Zurich, Switzerland</li>
+        </ul>
+      </div>
+    </div>
+    <figure>
+      <svg class="sign" viewBox="0 0 960 52" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Two UART frames, each carrying the letter K"><path d="M0 6 H60 V46 H100 V6 H180 V46 H220 V6 H260 V46 H340 V6 H380 V46 H420 V6 H540 V46 H580 V6 H660 V46 H700 V6 H740 V46 H820 V6 H860 V46 H900 V6 H4000"/></svg>
+      <figcaption class="wrap">My initials as two UART frames: K and K, 0x4B 0x4B, least significant bit first.</figcaption>
+    </figure>
+    <div class="wrap legal">
+      <p>© 2026 Karl Körner. All rights reserved.</p>
+      <p>No cookies, no tracking, no third-party requests.</p>
+    </div>
+  </footer>
+</body>
+</html>
